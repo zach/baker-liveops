@@ -1,6 +1,10 @@
 # 0005: Cap the names a received layer may add, apart from the game's own data
 
-**Status:** open. Measured again at Baker 0.8.0 with the same result.
+**Status:** open. Measured again at Baker 0.8.0 with the same result. At 0.9.0, with 0.8.0
+beside it: a cap of 100 set after the base is pushed still reaches neither
+`check_layer_text` nor `push_layer_text` of 300 new names; set before a one-file base is
+pushed, it refused both at the 101st name on both versions, and it is then the cap on the
+game's own data too, so the need stands.
 
 ## The need
 

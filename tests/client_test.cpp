@@ -71,7 +71,7 @@ void applies_at_boundary() {
     {
         int found = 0;
         for (const baker::LayerEffectEntry& e : host.client.report("balance_2026_10")->effect)
-            found += e.path.str() == "economy.gold_per_win" || e.path.str() == "economy.shop_discount";
+            found += e.path->view() == "economy.gold_per_win" || e.path->view() == "economy.shop_discount";
         CHECK(found == 2);
     }
 

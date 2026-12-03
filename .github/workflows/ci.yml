@@ -10,7 +10,7 @@ permissions:
 env:
   # Ledger, the stack the scenario job runs, from baker-dev; the integration itself builds on
   # the Baker release CMakeLists.txt names.
-  STACKS_COMMIT: 711db0097e3dc1737cf800985374629ff7203019
+  STACKS_COMMIT: ecd6cb03eccd54c0673e894f2aa184abf7f1ccd5
 
 jobs:
   # The client, the publisher and their tests, without the network, in development and

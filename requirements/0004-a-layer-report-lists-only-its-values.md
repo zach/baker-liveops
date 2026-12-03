@@ -1,6 +1,6 @@
 # 0004: A layer's effect lists the values it changes, apart from what it declares
 
-**Status:** open. Measured again at Baker 0.8.0 with the same result.
+**Status:** open. Measured again at Baker 0.8.0 and 0.9.0 with the same result.
 
 ## The need
 

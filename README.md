@@ -82,9 +82,12 @@ for (auto& o : live.live()) log(o.name, o.version, o.origin);
   report's verdict; otherwise it checks again and refuses what fails, changing nothing.
   - Each overlay's layer is `liveops/NAME@VERSION.dta`, so `source()` names the overlay and
     its version, and the pack's `requires` and its `#origin` are read with it.
-- **Bound the names an overlay adds:** names live until the program ends, so each verified
-  overlay is read once under `ClientOptions::max_new_symbols` (16,384 by default) before
-  the check. Baker's received-text reads do not apply that cap yet (requirements/0005).
+- **Bound what an overlay may cost:** each verified overlay is read once, before the check,
+  under caps far below what the game's own data needs: the names it may add to the program
+  (`max_new_symbols`, 16,384; names live until the program ends), the nodes it may build
+  (`max_nodes`, 2^20), and the nodes its macros may expand to (`max_macro_nodes`, 2^16), so a
+  macro bomb is refused before it builds. Baker's received-text reads do not apply a name cap
+  of their own yet (requirements/0005).
 - **Keep the last good:** after each apply, the set and its texts go to the `Store`. At start,
   `restore()` verifies and checks them again. One that no longer passes is dropped, and the
   game starts on the base without it.
@@ -155,7 +158,7 @@ builds. libsodium comes from the system:
 
 Elsewhere, `-DSODIUM_ROOT=dir` points at an install.
 
-Baker is fetched with FetchContent at its release `v0.8.0`. To build offline, pass
+Baker is fetched with FetchContent at its release `v0.10.0`. To build offline, pass
 `-DFETCHCONTENT_SOURCE_DIR_BAKER=path/to/baker`.
 In a shipping build, the client and its tests build, but the publisher does not, because
 `retire` needs a development build.
@@ -170,25 +173,27 @@ each run. Optional runs:
 
 `tests/bench.cpp` measures a 10 KB overlay that changes 256 values of a 2,000-item keyed table,
 under a policy with every rule on. The numbers are medians of 500 runs in a shipping build,
-with Baker 0.8.0 and GCC 13, on 4 vCPUs of a shared 2.1 GHz Xeon container.
+with Baker 0.10.0 and GCC 13, on 4 vCPUs of a shared 2.3 GHz Xeon container.
 
 | | verify | check (any thread) | apply, report holds | apply, stack moved |
 |---|---|---|---|---|
-| no validators | 0.09 ms | 0.57 ms | **0.21 ms** | **0.59 ms** |
-| `shape::validator` | 0.10 ms | 0.87 ms | **0.51 ms** | **1.20 ms** (p90 1.25 ms) |
+| no validators | 0.07 ms | 0.44–0.51 ms | **0.18 ms** | **0.46 ms** |
+| `shape::validator` | 0.07 ms | 0.60–0.62 ms | **0.18–0.19 ms** | **0.77–0.81 ms** (p90 0.83–1.05 ms) |
 
 - **Apply is the main thread's cost at the boundary.** When the stack has not moved since
-  staging, the push takes the staged verdict: 0.2–0.5 ms. When it has, Baker checks again,
-  and with shape validation that passes 1 ms here: the case to avoid by staging close to the
-  boundary.
-- **The check runs on the worker.** Verifying and checking take about 0.8–1.0 ms off the
+  staging, the push takes the staged verdict and costs about 0.2 ms, shape validation or not.
+  When it has moved, Baker checks again: under 1 ms here even with shape validation.
+- **The check runs on the worker.** Verifying and checking take about 0.5–0.7 ms off the
   main thread, including the client's capped read of the overlay (requirements/0005).
   Taking the checker and staging take under 0.01 ms on it.
-- **Against older Baker**, side by side on this host: with shape validation, an apply takes
-  about 16% longer than on 0.6.0 (0.44 → 0.52 ms when the report holds, 1.04 → 1.20 ms when
-  the stack moved) and 2–4% less than on 0.7.0; without validators it is unchanged.
-- **Hosts differ.** The same Baker measured about 15% faster on a quieter machine; measure
-  on the target hardware.
+- **Against 0.8.0**, side by side on this host:
+  - **With shape validation, apply is faster:** about half when the report holds
+    (0.36 → 0.18 ms; a held push no longer runs the validator again after its merge), and
+    about 7% when the stack moved (0.85 → 0.79 ms).
+  - **Without validators, apply is about 10% slower** (0.16 → 0.18 ms, 0.44 → 0.46 ms): in
+    reading the overlay's text, a slowdown Baker has recorded and not yet isolated.
+- **Hosts differ.** The same Baker measures 15% or more apart from one cloud machine to
+  another; measure on the target hardware.
 
 ## Requirements for Baker
 
@@ -202,7 +207,7 @@ to Baker.
   - `0002` Apply a layer that was checked, without checking it again:
     `LayerOptions::checked`.
   - `0003` Check a candidate layer off the thread that owns the Config: `Config::checker()`.
-- **Open, from Baker 0.7.0, and still so in 0.8.0:**
+- **Open, from Baker 0.7.0, and still so in 0.10.0:**
   - `0004` A layer's effect lists the values it changes, apart from what it declares.
   - `0005` Cap the names a received layer may add, apart from the game's own data. The
     client works around it.

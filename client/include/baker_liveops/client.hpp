@@ -80,6 +80,10 @@ struct ClientOptions {
     // received-text reads do not apply a cap of their own yet (requirements/0005), so the
     // client reads each verified overlay once under this one before the check.
     uint64_t max_new_symbols = 16384;
+    // The same read also bounds the nodes an overlay builds, and those its macros expand to
+    // (a macro bomb is refused before it builds), far below what the game's own data needs.
+    uint64_t max_nodes = uint64_t{1} << 20;
+    uint64_t max_macro_nodes = uint64_t{1} << 16;
     std::function<void(std::string_view)> log;  // one line per event; default: none
 };
 
@@ -116,7 +120,7 @@ public:
         friend class Client;
         const ClientOptions* opt = nullptr;
         baker::LayerChecker checker;
-        baker::LoadSession names;  // the stack's session, text only, under max_new_symbols
+        baker::LoadSession names;  // the stack's session, text only, under the caps above
         bool from_store = false;
         uint64_t floor = 0;  // the sequence to beat
         std::vector<std::string> known_manifests;

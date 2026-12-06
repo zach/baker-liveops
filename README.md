@@ -82,9 +82,12 @@ for (auto& o : live.live()) log(o.name, o.version, o.origin);
   report's verdict; otherwise it checks again and refuses what fails, changing nothing.
   - Each overlay's layer is `liveops/NAME@VERSION.dta`, so `source()` names the overlay and
     its version, and the pack's `requires` and its `#origin` are read with it.
-- **Bound the names an overlay adds:** names live until the program ends, so each verified
-  overlay is read once under `ClientOptions::max_new_symbols` (16,384 by default) before
-  the check. Baker's received-text reads do not apply that cap yet (requirements/0005).
+- **Bound what an overlay may cost:** each verified overlay is read once, before the check,
+  under caps far below what the game's own data needs: the names it may add to the program
+  (`max_new_symbols`, 16,384; names live until the program ends), the nodes it may build
+  (`max_nodes`, 2^20), and the nodes its macros may expand to (`max_macro_nodes`, 2^16), so a
+  macro bomb is refused before it builds. Baker's received-text reads do not apply a name cap
+  of their own yet (requirements/0005).
 - **Keep the last good:** after each apply, the set and its texts go to the `Store`. At start,
   `restore()` verifies and checks them again. One that no longer passes is dropped, and the
   game starts on the base without it.
@@ -155,7 +158,7 @@ builds. libsodium comes from the system:
 
 Elsewhere, `-DSODIUM_ROOT=dir` points at an install.
 
-Baker is fetched with FetchContent at its release `v0.8.0`. To build offline, pass
+Baker is fetched with FetchContent at its release `v0.10.0`. To build offline, pass
 `-DFETCHCONTENT_SOURCE_DIR_BAKER=path/to/baker`.
 In a shipping build, the client and its tests build, but the publisher does not, because
 `retire` needs a development build.
@@ -202,7 +205,7 @@ to Baker.
   - `0002` Apply a layer that was checked, without checking it again:
     `LayerOptions::checked`.
   - `0003` Check a candidate layer off the thread that owns the Config: `Config::checker()`.
-- **Open, from Baker 0.7.0, and still so in 0.8.0:**
+- **Open, from Baker 0.7.0, and still so in 0.10.0:**
   - `0004` A layer's effect lists the values it changes, apart from what it declares.
   - `0005` Cap the names a received layer may add, apart from the game's own data. The
     client works around it.

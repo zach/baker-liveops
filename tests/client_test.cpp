@@ -71,7 +71,7 @@ void applies_at_boundary() {
     {
         int found = 0;
         for (const baker::LayerEffectEntry& e : host.client.report("balance_2026_10")->effect)
-            found += e.path.str() == "economy.gold_per_win" || e.path.str() == "economy.shop_discount";
+            found += e.path->view() == "economy.gold_per_win" || e.path->view() == "economy.shop_discount";
         CHECK(found == 2);
     }
 
@@ -374,6 +374,26 @@ void name_cap() {
     CHECK(host.logged("max_new_symbols"));
 }
 
+// A macro bomb is refused by the overlay read's macro cap before it builds.
+void macro_bomb() {
+    const fs::path dir = scratch("macros");
+    FakePublisher pub(dir / "cdn");
+    Host host(dir / "cdn", dir / "user", std::span(&pub.key.pub, 1));
+    // Six levels of ten: a million nodes from a few hundred bytes.
+    std::string text = "#pack (bomb (level live) (version \"1\") (requires game_data))\n[M0 1 1 1 1 1 1 1 1 1 1]\n";
+    for (int i = 1; i <= 6; ++i) {
+        const std::string prev = "M" + std::to_string(i - 1);
+        text += "[M" + std::to_string(i);
+        for (int k = 0; k < 10; ++k) text += " " + prev;
+        text += "]\n";
+    }
+    text += "(events (banner M6))\n";
+    pub.publish({{"bomb", "1", text, "events"}});
+    host.client.refresh();
+    CHECK(host.client.apply() && host.client.live().empty());
+    CHECK(host.logged("refused bomb") && host.logged("max_macro_nodes"));
+}
+
 }  // namespace
 
 int main() {
@@ -385,6 +405,7 @@ int main() {
     off_thread();
     no_includes();
     name_cap();
+    macro_bomb();
     verification();
     std::printf("%s: %d failure(s) (%s build)\n", g_failures ? "FAIL" : "ok", g_failures,
                 baker::kShipping ? "shipping" : "development");

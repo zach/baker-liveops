@@ -48,6 +48,8 @@ Client::Refresh Client::prepare(bool from_store) const {
     job.names.text_only = true;
     job.names.refuse_includes = true;
     job.names.limits.max_new_symbols = opt_.max_new_symbols;
+    job.names.limits.max_nodes = opt_.max_nodes;
+    job.names.limits.max_macro_nodes = opt_.max_macro_nodes;
     job.from_store = from_store;
     job.floor = sequence_;
     job.known_manifests = {staged_manifest_, live_manifest_};

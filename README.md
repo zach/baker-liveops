@@ -86,8 +86,8 @@ for (auto& o : live.live()) log(o.name, o.version, o.origin);
   under caps far below what the game's own data needs: the names it may add to the program
   (`max_new_symbols`, 16,384; names live until the program ends), the nodes it may build
   (`max_nodes`, 2^20), and the nodes its macros may expand to (`max_macro_nodes`, 2^16), so a
-  macro bomb is refused before it builds. Baker's received-text reads do not apply a name cap
-  of their own yet (requirements/0005).
+  macro bomb is refused before it builds. Baker's checks of received text apply none of these
+  limits yet (requirements/0005).
 - **Keep the last good:** after each apply, the set and its texts go to the `Store`. At start,
   `restore()` verifies and checks them again. One that no longer passes is dropped, and the
   game starts on the base without it.
@@ -209,8 +209,9 @@ to Baker.
   - `0003` Check a candidate layer off the thread that owns the Config: `Config::checker()`.
 - **Open, from Baker 0.7.0, and still so in 0.10.0:**
   - `0004` A layer's effect lists the values it changes, apart from what it declares.
-  - `0005` Cap the names a received layer may add, apart from the game's own data. The
-    client works around it.
+  - `0005` Limit what reading a received layer may cost, apart from the game's own data
+    (widened in 0.10.0 from names alone to all three parse limits). The client works around
+    it.
 
 ## License
 

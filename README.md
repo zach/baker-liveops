@@ -207,11 +207,13 @@ to Baker.
   - `0002` Apply a layer that was checked, without checking it again:
     `LayerOptions::checked`.
   - `0003` Check a candidate layer off the thread that owns the Config: `Config::checker()`.
-- **Open, from Baker 0.7.0, and still so in 0.10.0:**
-  - `0004` A layer's effect lists the values it changes, apart from what it declares.
-  - `0005` Limit what reading a received layer may cost, apart from the game's own data
-    (widened in 0.10.0 from names alone to all three parse limits). The client works around
-    it.
+- **Met since Baker 0.8.0**, and the client and publisher use it:
+  - `0004` A layer's effect lists the values it changes, apart from what it declares: each
+    `LayerEffectEntry` has `declares` (`#pack`, `#origin`, `#shape`), empty for a value.
+- **Built in Baker, not yet released** (baker-dev main, after 0.10.0):
+  - `0005` Limit what reading a received layer may cost, apart from the game's own data:
+    `ConfigOptions::received`. Until a release carries it, the client keeps its own capped
+    read.
 
 ## License
 

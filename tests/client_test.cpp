@@ -4,9 +4,11 @@
 
 #include <baker/config.hpp>
 
+#include <algorithm>
 #include <cstdlib>
 #include <map>
 #include <thread>
+#include <vector>
 
 namespace {
 
@@ -66,13 +68,14 @@ void applies_at_boundary() {
     CHECK(host.client.pending());
     CHECK(host.cfg.epoch() == epoch);  // staged: nothing changed yet
     CHECK(host.get<int64_t>("economy.gold_per_win") == 100);
-    // The values it changes. Baker 0.7.0's report also lists the overlay's own #pack and
-    // #origin as entries (requirements/0004), so look for these two rather than count.
+    // The values it changes, apart from the #pack and #origin the overlay declares.
     {
-        int found = 0;
+        std::vector<std::string> values, declared;
         for (const baker::LayerEffectEntry& e : host.client.report("balance_2026_10")->effect)
-            found += e.path->view() == "economy.gold_per_win" || e.path->view() == "economy.shop_discount";
-        CHECK(found == 2);
+            (e.declares.empty() ? values : declared).push_back(std::string(e.path->view()));
+        std::sort(values.begin(), values.end());
+        CHECK((values == std::vector<std::string>{"economy.gold_per_win", "economy.shop_discount"}));
+        CHECK(declared.size() == 2);
     }
 
     CHECK(host.client.apply());  // the session boundary

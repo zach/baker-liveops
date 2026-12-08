@@ -57,6 +57,7 @@ class Flow(unittest.TestCase):
         r = self.publish("balance_2026_10.dta", "hotfix")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("economy.gold_per_win: 100 -> 120", r.stdout)
+        self.assertIn("declares #pack balance_2026_10", r.stdout)
         r = self.publish("double_xp.dta", "events")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 

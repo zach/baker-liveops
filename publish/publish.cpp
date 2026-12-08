@@ -224,10 +224,15 @@ bool without_overlay(Manifest& m, std::string_view name) {
 
 std::string describe(const baker::LayerReport& report) {
     std::string s;
-    for (const baker::LayerEffectEntry& e : report.effect)
+    for (const baker::LayerEffectEntry& e : report.effect) {
+        if (!e.declares.empty()) {
+            s += "  declares " + std::string(e.declares.str()) + " " + std::string(e.path->view()) + "\n";
+            continue;
+        }
         s += "  " + std::string(e.path->view()) + ": " +
              (e.below ? baker::to_string(*e.below) : std::string("(none)")) + " -> " +
              baker::to_string(e.values) + "\n";
+    }
     for (const baker::Error& e : report.warnings) s += "  warning: " + std::string(baker::to_string(e)) + "\n";
     for (const baker::Error& e : report.refusals) s += "  refused: " + std::string(baker::to_string(e)) + "\n";
     return s;

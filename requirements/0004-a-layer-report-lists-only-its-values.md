@@ -1,6 +1,7 @@
 # 0004: A layer's effect lists the values it changes, apart from what it declares
 
-**Status:** open. Measured again at Baker 0.8.0 and 0.10.0 with the same result.
+**Status:** open. At Baker 0.8.0 and 0.10.0, `check_layer_text` and `tools::layer_effect`
+still report the same three entries.
 
 ## The need
 

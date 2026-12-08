@@ -1,6 +1,9 @@
 # 0005: Limit what reading a received layer may cost, apart from the game's own data
 
-**Status:** open. Widened at Baker 0.10.0 from new names alone to all three parse limits.
+**Status:** built on baker-dev main after 0.10.0, not yet released: `ConfigOptions::received`,
+a `ParseLimits` that every read of received text honors, checks on any thread included. Its
+defaults are 16,384 new names, 2^20 nodes and 2^16 nodes from macros. Once a release carries
+it, the client's own capped read below can go.
 
 ## The need
 

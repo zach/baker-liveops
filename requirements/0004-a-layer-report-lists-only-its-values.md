@@ -1,7 +1,9 @@
 # 0004: A layer's effect lists the values it changes, apart from what it declares
 
-**Status:** open. At Baker 0.8.0 and 0.10.0, `check_layer_text` and `tools::layer_effect`
-still report the same three entries.
+**Status:** met since Baker 0.8.0. Each `LayerEffectEntry` has `declares`: `#pack`,
+`#origin` or `#shape` for a declaration, empty for a value. This note missed that field when
+it was written. The client's tests and the publisher's output now use it, and no Baker change
+was needed.
 
 ## The need
 
@@ -43,8 +45,8 @@ does not exist in the data confuses whoever reads it. Before 0.7.0, when `(pack 
 
 ## Today
 
-This integration's tests look for the values they expect in the effect instead of
-counting its entries. The publisher's output lists the two extra entries as they come.
+Met: the tests count the entries whose `declares` is empty, and the publisher lists each
+declaration on its own line (`declares #pack NAME`) after the values.
 
 ## Not included
 
